@@ -1,0 +1,120 @@
+canvas(36, 42)
+
+# Ramps run dark to light
+palette(
+  ink="#1b1630",
+  red=["#7d2140", "#c73b50", "#f2776b"],
+  steel=["#56658a", "#93a7c6", "#e2edf7"],
+  skin=["#b8683f", "#eda675"],
+  blue=["#2b3f7a", "#4f74c4", "#9cc0f0"],
+  gold=["#a8622a", "#f0b541"],
+  leather=["#4a2c2a", "#7a4a32"])
+
+keys(
+  k=ink,
+  a=red.light, b=red.mid, c=red.dark,
+  d=steel.light, e=steel.mid, f=steel.dark,
+  g=skin.light, h=skin.dark,
+  i=blue.light, j=blue.mid, m=blue.dark,
+  l=gold.light, n=gold.dark,
+  o=leather.dark)
+
+# Belt: the root part, in canvas coordinates; everything hangs on it
+belt = rect(12, 2, leather.light, at=(10, 29))
+  | rect(2, 2, gold.light, at=(15, 29))  # buckle
+  | joint(waist=top, left_hip=(11, 31), right_hip=(17, 31))
+
+# Legs and boots
+leg = rect(4, 5, steel)
+boot = rect(4, 3, leather.dark)
+left_leg = leg | joint(left_hip=(0, 0), left_ankle=bottom)
+right_leg = leg | joint(right_hip=(0, 0), right_ankle=bottom)
+left_boot = boot | joint(left_ankle=top)
+right_boot = boot | joint(right_ankle=top)
+
+# Torso
+tunic = rect(12, 10, red)
+  | joint(waist=bottom, neck=top, left_shoulder=(0, 1), right_shoulder=(12, 1))
+
+# Arms and hands
+arm = rect(3, 6, steel)
+hand = rect(3, 2, skin.light)
+left_arm = arm | joint(left_shoulder=(3, 0), left_wrist=bottom, strap=(0, 3))
+right_arm = arm | joint(right_shoulder=(0, 0), right_wrist=bottom)
+left_hand = hand | joint(left_wrist=top)
+right_hand = hand | joint(right_wrist=top, grip=(3, 0))
+
+# Head
+helmet = rows("""
+    ..ddddde..
+    .ddeeeeef.
+    ddeeeeeeff
+    deeeeeeeef
+    deeeeeeeef
+    deeeeeeeef
+    deeeeeeeef
+    .eeeeeeef.
+    """)
+  | joint(neck=bottom, crest=top, brow=(2, 4))
+face = rows("""
+    gkggkg
+    gkggkg
+    gghhgg
+    """)
+  | joint(brow=(0, 0))
+plume = rows("""
+    .aab
+    aabc
+    abbc
+    """)
+  | joint(crest=bottom)
+
+# Gear
+shield = rows("""
+    iiiiii
+    ijjjjm
+    ijjjjm
+    ijjjjm
+    ijjjjm
+    ijjjjm
+    ijjjjm
+    .ijjm.
+    ..mm..
+    """)
+  | rect(2, 5, gold.light, at=(2, 1))  # cross, upright
+  | rect(4, 1, gold.light, at=(1, 3))  # cross, bar
+  | joint(strap=(6, 2))
+sword = rows("""
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    .de.
+    llln
+    .oo.
+    .oo.
+    """)
+  | joint(grip=(0, 12))
+
+knight = belt
+  | attach(left_leg, left_hip)
+  | attach(right_leg, right_hip)
+  | attach(left_boot, left_ankle)
+  | attach(right_boot, right_ankle)
+  | attach(tunic, waist)
+  | attach(left_arm, left_shoulder)
+  | attach(right_arm, right_shoulder)
+  | attach(left_hand, left_wrist)
+  | attach(right_hand, right_wrist)
+  | attach(helmet, neck)
+  | attach(face, brow)
+  | attach(plume, crest)
+  | attach(shield, strap)
+  | attach(sword, grip)
+  | outline(ink)

@@ -1,0 +1,66 @@
+canvas(44, 32)
+palette(  # ramps go dark to light
+  ink="#1b1630",
+  steel=["#56658a", "#93a7c6", "#e2edf7"],
+  blue=["#2b3f7a", "#4f74c4"],
+  red=["#7d2140", "#c73b50", "#f2776b"],
+  gold=["#a8622a", "#f0b541"],
+  brown=["#4a2c2a", "#7a4a32"])
+keys(f=blue.light, g=blue.dark, e=steel.mid, j=red.dark, h=red.mid, i=red.light)
+
+# Body: first part, so its position and pixel joints are canvas coordinates
+body = rect(18, 8, steel, at=(13, 17))
+  | joint(mast=top, face=center)
+  | joint(shoulder_left=(13, 20), shoulder_right=(30, 20))
+  | joint(hip1=(14, 24), hip2=(17, 24), hip3=(25, 24), hip4=(28, 24))
+
+# Legs: one design, used four times; the top row is hidden behind the body
+foot = rect(2, 1, brown.light) | rect(2, 1, brown.dark, at=(0, 1))
+leg = rect(2, 4, steel.mid)
+  | rect(1, 1, steel.dark, at=(1, 3))
+  | add(foot, at=(0, 4))
+  | joint(hip=(0, 0))
+leg1 = leg
+leg2 = leg
+leg3 = leg
+leg4 = leg
+
+# Antenna: the ball sits on the rod
+rod = rect(2, 3, steel.dark) | joint(mast=bottom, tip=top)
+ball = rect(2, 2, gold.light)
+  | rect(1, 1, gold.dark, at=(1, 1))
+  | joint(tip=bottom)
+
+# Eye: the pupil is its own part, so it can look around
+eye = rows("""
+    hhiihh
+    hihhih
+    hhhhhh
+    jhhhhj
+    """)
+  | joint(face=center, gaze=center)
+pupil = rect(2, 2, ink) | joint(gaze=center)
+
+# Claws: one design with the wrist in the last row, used on both sides
+claw = rows("""
+    ff..ff
+    ff..fg
+    ffffgg
+    .ffgg.
+    .eeee.
+    """)
+claw_left = claw | joint(shoulder=(5, 2))
+claw_right = claw | joint(shoulder=(0, 2))
+
+crab = body
+  | attach(leg1, hip, to=hip1, behind=true)
+  | attach(leg2, hip, to=hip2, behind=true)
+  | attach(leg3, hip, to=hip3, behind=true)
+  | attach(leg4, hip, to=hip4, behind=true)
+  | attach(rod, mast)
+  | attach(ball, tip)
+  | attach(eye, face)
+  | attach(pupil, gaze)
+  | attach(claw_left, shoulder, to=shoulder_left)
+  | attach(claw_right, shoulder, to=shoulder_right)
+  | outline(ink)

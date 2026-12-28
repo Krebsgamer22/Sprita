@@ -1,0 +1,52 @@
+palette(
+  ink   = "#1b1630",
+  steel = ["#56658a", "#93a7c6", "#e2edf7"],   # dark to light
+  cloth = ["#7d2140", "#c73b50", "#f2776b"],
+  moss  = ["#24483a", "#4f8a4d", "#a5cf6b"],
+  skin  = ["#b8683f", "#eda675", "#ffd6a8"],
+  gold  = ["#a8622a", "#f0b541"],
+)
+keys(k=ink, s=skin, S=skin.dark, c=cloth)
+
+head = ellipse(12, 10, steel)
+  | rows("""
+    kkkkkkkk
+    kskSSksk
+    ssssssss
+    .ssssss.
+    """, at=(2, 5))
+  | joint(neck=bottom, crest=top)
+
+plume = rows("""
+  .cc.
+  cccc
+  """) | joint(crest=bottom)
+
+body = rect(10, 7, cloth)
+  | rect(10, 1, gold, at=(0, 6))
+  | rect(2, 4, steel, at=(-2, 1))
+  | rect(2, 4, steel, at=(10, 1))
+  | joint(neck=top, hip=bottom, hand_r=(11, 4))
+
+legs = rect(3, 4, steel)
+  | rect(3, 4, steel, at=(5, 0))
+  | joint(hip=top)
+
+sword = rect(1, 9, steel.light)
+  | rect(3, 1, gold, at=(-1, 9))
+  | rect(1, 2, ink, at=(0, 10))
+  | joint(grip=(0, 10))
+
+knight = legs
+  | attach(body, hip)
+  | attach(head, neck)
+  | attach(plume, crest)
+  | attach(sword, grip, to=hand_r)
+  | outline(ink)
+  | canvas(28, 28, align=bottom)
+
+assert pieces(knight) == 1, "nothing may float"
+assert colors(knight) <= 16
+
+moss_knight = knight | swap(cloth=moss)
+idle = knight | animate(head=[0, 1, 1, 0], fps=6)
